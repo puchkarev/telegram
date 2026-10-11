@@ -287,11 +287,15 @@ class InteractiveBot:
         for command, handler in command_handlers.items():
             self.application.add_handler(CommandHandler(command, handler))
             
-    async def start(self):
-        """Initialize and start the bot application."""
+    async def start(self, allowed_updates=None):
+        """Initialize and start the bot application.
+
+        allowed_updates is passed through to polling. Reaction updates are not
+        delivered unless that list names them.
+        """
         await self.application.initialize()
         await self.application.start()
-        await self.application.updater.start_polling()
+        await self.application.updater.start_polling(allowed_updates=allowed_updates)
         
     async def stop(self):
         """Stop and shutdown the bot application."""
@@ -300,8 +304,11 @@ class InteractiveBot:
         await self.application.shutdown()
         
     async def send_video(self, chat_id, video_file, caption, read_timeout=120, write_timeout=120):
-        """Send a video using the active application bot instance."""
-        await self.application.bot.send_video(
+        """Send a video using the active application bot instance.
+
+        Returns the sent Message so the caller can match a later reaction to it.
+        """
+        return await self.application.bot.send_video(
             chat_id=chat_id,
             video=video_file,
             caption=caption,
